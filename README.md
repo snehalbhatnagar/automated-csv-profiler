@@ -47,6 +47,33 @@ python -m venv .venv
 
 ## Running the profiler
 
+## Running with Docker
+
+Build the image:
+
+```bash
+docker build -t csv-profiler .
+```
+
+Profile a CSV by mounting the data and output folders (no LLM):
+
+```bash
+docker run --rm -v "$(pwd)/data:/data" -v "$(pwd)/output:/output" \
+  csv-profiler /data/dataset_a_penguins.csv /output/dataset_a --llm-provider none
+```
+
+With Ollama running on the host machine:
+
+```bash
+docker run --rm -e OLLAMA_BASE_URL=http://host.docker.internal:11434 \
+  -v "$(pwd)/data:/data" -v "$(pwd)/output:/output" \
+  csv-profiler /data/dataset_b_stocks.csv /output/dataset_b --llm-provider ollama --model qwen2.5:0.5b
+```
+
+On Linux, add `--add-host=host.docker.internal:host-gateway` to reach the host. On Windows PowerShell, use `${PWD}` instead of `$(pwd)`.
+
+The image uses `python:3.12-slim`, installs dependencies in a cached layer, runs as a non-root user, and does not bundle data: CSVs and outputs are mounted at runtime.
+
 ### Dataset A — Palmer Penguins
 
 With local Ollama:

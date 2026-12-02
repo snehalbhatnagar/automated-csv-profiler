@@ -17,7 +17,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-
+import os
 
 HIGH_MISSING_THRESHOLD = 0.30
 MAX_CATEGORY_VALUES = 10
@@ -736,7 +736,7 @@ def create_llm_prompt(summary: dict[str, Any], deterministic_insights: list[str]
     )
 
 
-def call_ollama(prompt: str, model: str, base_url: str = "http://localhost:11434") -> str:
+def call_ollama(prompt: str, model: str, base_url: str = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")) -> str:
     payload = json.dumps({"model": model, "prompt": prompt, "stream": False}).encode("utf-8")
     req = urllib.request.Request(
         f"{base_url.rstrip('/')}/api/generate",
